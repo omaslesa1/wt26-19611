@@ -24,6 +24,7 @@ function jednom(callback) {
 
 // Testiranje funkcije jednom
 const jednomFunkcija = jednom(dodajDva);
+
 console.log(jednomFunkcija(4));      // treba ispisati 6
 console.log(jednomFunkcija(10));     // treba ispisati 6
 console.log(jednomFunkcija(9001));   // treba ispisati 6
