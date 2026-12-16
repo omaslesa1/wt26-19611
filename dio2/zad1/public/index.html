@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <title>Kartice</title>
+    <style>
+        .okvir { border: 1px solid #000; padding: 10px; margin-bottom: -1px; text-align: justify; }
+        #meni a { margin-right: 12px; }
+    </style>
+</head>
+<body>
+    <div class="okvir" id="meni">
+        <a href="stranica1.html">Stranica 1</a>
+        <a href="stranica2.html">Stranica 2</a>
+        <a href="stranica3.html">Stranica 3</a>
+    </div>
+    <div class="okvir" id="sadrzaj"></div>
+
+    <script>
+        function ucitaj(url) {
+            const xhr = new XMLHttpRequest();
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        document.getElementById('sadrzaj').innerHTML = xhr.responseText;
+                    } else {
+                        document.getElementById('sadrzaj').textContent = 'Greška pri učitavanju stranice.';
+                    }
+                }
+            };
+            xhr.open('GET', url, true);
+            xhr.send();
+        }
+
+        document.querySelectorAll('#meni a').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault(); // sprječava reload stranice
+                ucitaj(link.getAttribute('href'));
+            });
+        });
+
+        // Na početku prikaži Stranicu 1
+        ucitaj('stranica1.html');
+    </script>
+</body>
+</html>
