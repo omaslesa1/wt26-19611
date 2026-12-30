@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+   <meta charset="UTF-8">
+   <title>Prijave (početna verzija)</title>
+   <style>
+      .skriveno { display: none; }
+   </style>
+</head>
+<body>
+   <h1>Prijave</h1>
+   <table border="1">
+      <thead>
+         <tr><th>Id</th><th>Naziv</th><th class="skriveno">Kontakt</th><th class="skriveno">Interna napomena</th></tr>
+      </thead>
+      <tbody id="prijave"></tbody>
+   </table>
+   <p id="poruka"></p>
+
+   <script>
+      const ajax = new XMLHttpRequest();
+      ajax.onreadystatechange = function () {
+         if (ajax.readyState !== 4) return;
+         if (ajax.status !== 200) {
+            document.getElementById("poruka").textContent = "Greška pri učitavanju prijava.";
+            return;
+         }
+         JSON.parse(ajax.responseText).forEach(function (prijava) {
+            const red = document.getElementById("prijave").insertRow();
+            ["id", "naziv", "kontakt", "internaNapomena"].forEach(function (polje) {
+               const celija = red.insertCell();
+               celija.textContent = prijava[polje];
+               if (polje === "kontakt" || polje === "internaNapomena") celija.className = "skriveno";
+            });
+         });
+      };
+      ajax.open("GET", "/prijave", true);
+      ajax.send();
+   </script>
+</body>
+</html>

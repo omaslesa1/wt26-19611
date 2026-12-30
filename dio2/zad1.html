@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+   <meta charset="UTF-8">
+   <title>Izdavanje artikala</title>
+</head>
+<body>
+   <h1>Izdavanje artikala</h1>
+   <p>
+      <label for="id">Id artikla:</label>
+      <input type="number" id="id" value="1">
+      <button type="button" id="pregled">Prikaži stanje</button>
+   </p>
+   <p>
+      <label for="kolicina">Količina:</label>
+      <input type="number" id="kolicina" value="1">
+      <button type="button" id="izdaj">Izdaj</button>
+   </p>
+   <p id="poruka"></p>
+
+   <script>
+      function posalji(metoda, adresa, podaci) {
+         const ajax = new XMLHttpRequest();
+         ajax.onreadystatechange = function () {
+            if (ajax.readyState !== 4) return;
+            const poruka = document.getElementById("poruka");
+            poruka.style.color = ajax.status === 200 ? "green" : "red";
+            if (ajax.status === 0) {
+               poruka.textContent = "Server nije dostupan.";
+               return;
+            }
+            const odgovor = JSON.parse(ajax.responseText);
+            const artikal = odgovor.artikal || odgovor;
+            let tekst = odgovor.poruka || "";
+            if (artikal.naziv) tekst += " " + artikal.naziv + ", na zalihama: " + artikal.kolicina;
+            poruka.textContent = tekst;
+         };
+         ajax.open(metoda, adresa, true);
+         ajax.setRequestHeader("Content-Type", "application/json");
+         ajax.send(podaci ? JSON.stringify(podaci) : null);
+      }
+
+      document.getElementById("pregled").addEventListener("click", function () {
+         posalji("GET", "/artikal/" + Number(document.getElementById("id").value));
+      });
+      document.getElementById("izdaj").addEventListener("click", function () {
+         posalji("POST", "/izdaj", {
+            id: Number(document.getElementById("id").value),
+            kolicina: Number(document.getElementById("kolicina").value)
+         });
+      });
+   </script>
+</body>
+</html>
